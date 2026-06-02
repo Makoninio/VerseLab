@@ -10,7 +10,7 @@ VerseLab is an AI-assisted music creation workspace for independent rappers and 
 
 ```bash
 cp .env.example .env
-# Add your OPENAI_API_KEY to .env (optional — app works in mock mode without it)
+# Add your GOOGLE_API_KEY to .env (optional — app works in mock mode without it)
 
 docker compose up --build
 ```
@@ -80,12 +80,12 @@ pytest tests/ -v
 | `DATABASE_URL` | PostgreSQL connection string | `postgresql://postgres:postgres@localhost:5432/verselab` |
 | `REDIS_URL` | Redis connection string | `redis://localhost:6379/0` |
 | `JWT_SECRET` | Secret for JWT signing | `change-me` |
-| `OPENAI_API_KEY` | OpenAI API key (optional) | — |
-| `OPENAI_MODEL` | OpenAI model to use | `gpt-4o-mini` |
+| `GOOGLE_API_KEY` | Google Gemini API key (optional) | — |
+| `GOOGLE_MODEL` | Gemini model to use | `gemini-3.5-flash` |
 | `STORAGE_BACKEND` | `local` or `s3` | `local` |
 | `LOCAL_STORAGE_PATH` | Path for local audio storage | `./storage` |
 
-If `OPENAI_API_KEY` is not set, the app runs in **mock mode** — all AI features return realistic placeholder lyrics.
+If `GOOGLE_API_KEY` is not set, the app runs in **mock mode** — all AI features return realistic placeholder lyrics.
 
 ---
 
@@ -101,7 +101,7 @@ Key backend modules:
   services/syllable_service.py         CMU dict + heuristic syllable counting
   services/rhyme_analysis_service.py   phoneme-based rhyme clustering
   services/flowfit_service.py          FlowFit Engine scoring algorithm
-  services/lyric_generation_service.py OpenAI lyric generation + mock fallback
+  services/lyric_generation_service.py Gemini lyric generation + mock fallback
   services/export_service.py           TXT + JSON export
 ```
 
@@ -122,7 +122,7 @@ Key backend modules:
 - [x] FlowFit Engine scoring (density + rhyme + breathability)
 - [x] Bar-level FlowFit feedback
 - [x] TXT and JSON export
-- [x] Mock AI mode (works without OpenAI key)
+- [x] Mock AI mode (works without Gemini key)
 - [x] Docker Compose setup
 
 ---
@@ -162,5 +162,5 @@ VerseLab does not allow specific artist imitation. Genre controls use descriptiv
 | Queue | Celery + Redis |
 | Audio analysis | librosa |
 | Lyric analysis | pronouncing (CMU Pronouncing Dictionary) |
-| AI | OpenAI API (gpt-4o-mini) with mock fallback |
+| AI | Google Gemini API (`gemini-3.5-flash`) with mock fallback |
 | Storage | Local filesystem (S3-configurable) |

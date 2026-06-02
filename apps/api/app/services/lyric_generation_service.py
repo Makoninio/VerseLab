@@ -1,5 +1,8 @@
 import json
 from typing import List, Optional, Dict, Any
+
+import httpx
+
 from app.config import settings
 
 MOCK_VERSE = {
@@ -189,17 +192,38 @@ Return ONLY valid JSON matching this exact schema:
 }}"""
 
 
-def _call_openai(prompt: str) -> Dict[str, Any]:
-    from openai import OpenAI
-    client = OpenAI(api_key=settings.openai_api_key)
-    response = client.chat.completions.create(
-        model=settings.openai_model,
-        messages=[{"role": "user", "content": prompt}],
-        response_format={"type": "json_object"},
-        temperature=0.85,
+def _extract_json_object(content: str) -> Dict[str, Any]:
+    text = content.strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].startswith("```"):
+            lines = lines[:-1]
+        text = "\n".join(lines).strip()
+    return json.loads(text)
+
+
+def _call_gemini(prompt: str) -> Dict[str, Any]:
+    response = httpx.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{settings.google_model}:generateContent",
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": settings.google_api_key,
+        },
+        json={
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "temperature": 0.85,
+                "responseMimeType": "application/json",
+            },
+        },
+        timeout=60.0,
     )
-    content = response.choices[0].message.content
-    return json.loads(content)
+    response.raise_for_status()
+    data = response.json()
+    content = data["candidates"][0]["content"]["parts"][0]["text"]
+    return _extract_json_object(content)
 
 
 def generate_lyrics(
@@ -225,7 +249,7 @@ def generate_lyrics(
         section_type, genre, subgenre, mood, bpm, key,
         theme, line_count, explicit_allowed, instructions
     )
-    return _call_openai(prompt)
+    return _call_gemini(prompt)
 
 
 def rewrite_lyrics(
@@ -248,7 +272,7 @@ def rewrite_lyrics(
     prompt = _build_rewrite_prompt(
         lyrics_text, section_type, genre, mood, bpm, instructions, explicit_allowed
     )
-    return _call_openai(prompt)
+    return _call_gemini(prompt)
 
 
 def generate_hook_options(
@@ -262,4 +286,4 @@ def generate_hook_options(
         return MOCK_HOOK
 
     prompt = _build_hook_prompt(genre, mood, bpm, theme, verse_summary)
-    return _call_openai(prompt)
+    return _call_gemini(prompt)

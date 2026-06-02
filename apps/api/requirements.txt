@@ -10,6 +10,7 @@ alembic==1.14.0
 # Auth
 python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
 python-multipart==0.0.12
 
 # Async task queue
@@ -24,15 +25,13 @@ numpy==1.26.4
 # Lyric analysis
 pronouncing==0.2.0
 
-# AI / LLM
-openai==1.55.3
-
 # Storage
 boto3==1.35.80
 
 # Utilities
 python-dotenv==1.0.1
 pydantic-settings==2.6.1
+email-validator==2.2.0
 httpx==0.28.0
 aiofiles==24.1.0
 

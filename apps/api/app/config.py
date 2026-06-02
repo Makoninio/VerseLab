@@ -10,8 +10,8 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440
 
-    openai_api_key: str = ""
-    openai_model: str = "gpt-4o-mini"
+    google_api_key: str = ""
+    google_model: str = "gemini-3.5-flash"
 
     storage_backend: str = "local"
     local_storage_path: str = "./storage"
@@ -36,7 +36,7 @@ class Settings(BaseSettings):
 
     @property
     def use_mock_ai(self) -> bool:
-        return not self.openai_api_key
+        return not self.google_api_key
 
 
 settings = Settings()
